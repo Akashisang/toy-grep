@@ -20,7 +20,7 @@ func main() {
 
 	pattern := os.Args[2]
 
-	line, err := io.ReadAll(os.Stdin) // assume we're only dealing with a single line
+	line, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: read input text: %v\n", err)
 		os.Exit(2)
@@ -40,17 +40,15 @@ func main() {
 }
 
 func matchLine(line []byte, pattern string) (bool, error) {
-	if utf8.RuneCountInString(pattern) != 1 {
-		return false, fmt.Errorf("unsupported pattern: %q", pattern)
-	}
 
 	var ok bool
 
-	// // You can use print statements as follows for debugging, they'll be visible when running tests.
-	// fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
-
-	// // Uncomment this to pass the first stage
-	ok = bytes.ContainsAny(line, pattern)
-
-	return ok, nil
+	if pattern == "\\d" {
+		return matchDigit(line)
+	} else if utf8.RuneCountInString(pattern) == 1 {
+		ok = bytes.ContainsAny(line, pattern)
+		return ok, nil
+	} else {
+		return false, fmt.Errorf("unsupported pattern: %q", pattern)
+	}
 }
