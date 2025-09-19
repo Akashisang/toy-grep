@@ -53,10 +53,14 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return h(line)
 	}
 
+	if len(pattern) >= 3 && pattern[0] == '[' && pattern[len(pattern)-1] == ']' {
+		return matchCharGroup(line, pattern)
+	}
+
 	if utf8.RuneCountInString(pattern) == 1 {
 		ok = bytes.ContainsAny(line, pattern)
 		return ok, nil
-	} else {
-		return false, fmt.Errorf("unsupported pattern: %q", pattern)
 	}
+
+	return false, fmt.Errorf("unsupported pattern: %q", pattern)
 }
