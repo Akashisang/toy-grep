@@ -53,8 +53,16 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return h(line)
 	}
 
-	if len(pattern) >= 3 && pattern[0] == '[' && pattern[len(pattern)-1] == ']' {
+	if len(pattern) >= 3 &&
+		pattern[0] == '[' && pattern[len(pattern)-1] == ']' &&
+		(len(pattern) == 3 || pattern[1] != '^') {
 		return matchCharGroup(line, pattern)
+	}
+
+	if len(pattern) >= 4 &&
+		pattern[0] == '[' && pattern[len(pattern)-1] == ']' &&
+		pattern[1] != '^' {
+		return matchNegativeCharGroup(line, pattern)
 	}
 
 	if utf8.RuneCountInString(pattern) == 1 {
