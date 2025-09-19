@@ -61,7 +61,7 @@ func matchLine(line []byte, pattern string) (bool, error) {
 
 	if len(pattern) >= 4 &&
 		pattern[0] == '[' && pattern[len(pattern)-1] == ']' &&
-		pattern[1] != '^' {
+		pattern[1] == '^' {
 		return matchNegativeCharGroup(line, pattern)
 	}
 
