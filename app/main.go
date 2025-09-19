@@ -43,9 +43,17 @@ func matchLine(line []byte, pattern string) (bool, error) {
 
 	var ok bool
 
-	if pattern == "\\d" {
-		return matchDigit(line)
-	} else if utf8.RuneCountInString(pattern) == 1 {
+	type matcher func([]byte) (bool, error)
+	handlers := map[string]matcher{
+		"\\d": matchDigit,
+		"\\w": matchWordChar,
+	}
+
+	if h, found := handlers[pattern]; found {
+		return h(line)
+	}
+
+	if utf8.RuneCountInString(pattern) == 1 {
 		ok = bytes.ContainsAny(line, pattern)
 		return ok, nil
 	} else {
