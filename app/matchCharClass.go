@@ -107,7 +107,7 @@ func matchCharClass(line []byte, pattern string, isBegin bool, isEnd bool) (bool
 			minRemain += toks[i].min
 		}
 
-		for i := upper; i >= t.min; i++ {
+		for i := upper; i >= t.min; i-- {
 			if len(line)-(pos+i) < minRemain {
 				continue
 			}
