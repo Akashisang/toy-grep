@@ -27,6 +27,9 @@ func matchCharClass(line []byte, pattern string, isBegin bool, isEnd bool) (bool
 				(b[0] >= '0' && b[0] <= '9') ||
 				(b[0] == '_'), nil
 		},
+		".": func(b []byte) (bool, error) {
+			return true, nil
+		},
 	}
 
 	var toks []token
@@ -41,6 +44,9 @@ func matchCharClass(line []byte, pattern string, isBegin bool, isEnd bool) (bool
 			}
 			chip.isEsc = true
 			chip.ch = pattern[i]
+		} else if c == '.' {
+			chip.isEsc = true
+			chip.ch = c
 		} else {
 			chip.isEsc = false
 			chip.ch = c
