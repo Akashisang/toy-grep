@@ -52,5 +52,9 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchNegativeCharGroup(line, pattern)
 	}
 
-	return matchCharClass(line, pattern)
+	if pattern[0] == '^' {
+		matchCharClass(line[1:], pattern, true)
+	}
+
+	return matchCharClass(line, pattern, false)
 }

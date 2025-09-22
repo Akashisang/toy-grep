@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-func matchCharClass(line []byte, pattern string) (bool, error) {
+func matchCharClass(line []byte, pattern string, isBegin bool) (bool, error) {
 	if len(pattern) == 0 {
 		return true, nil
 	}
@@ -65,6 +65,10 @@ func matchCharClass(line []byte, pattern string) (bool, error) {
 			if j+1 == targetLength {
 				return true, nil
 			}
+		}
+
+		if isBegin {
+			break
 		}
 	}
 
