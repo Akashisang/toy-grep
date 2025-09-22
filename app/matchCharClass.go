@@ -4,6 +4,13 @@ import (
 	"fmt"
 )
 
+type token struct {
+	isEsc bool
+	ch    byte
+	min   int
+	max   int
+}
+
 func matchCharClass(line []byte, pattern string, isBegin bool, isEnd bool) (bool, error) {
 	if len(pattern) == 0 {
 		return true, nil
@@ -22,57 +29,137 @@ func matchCharClass(line []byte, pattern string, isBegin bool, isEnd bool) (bool
 		},
 	}
 
-	targetLength := 0
+	var toks []token
+
 	for i := 0; i < len(pattern); i++ {
-		if pattern[i] == '\\' {
-			if i+1 >= len(pattern) {
-				return false, fmt.Errorf("invalid escape sequence")
+		var chip token
+		c := pattern[i]
+		if c == '\\' {
+			i++
+			if i >= len(pattern) {
+				return false, fmt.Errorf("Invalid pattern")
+			}
+			chip.isEsc = true
+			chip.ch = pattern[i]
+		} else {
+			chip.isEsc = false
+			chip.ch = c
+		}
+		chip.min = 1
+		chip.max = 1
+		if i+1 < len(pattern) && (pattern[i+1] == '+' || pattern[i+1] == '*' || pattern[i+1] == '?') {
+			switch pattern[i+1] {
+			case '+':
+				chip.min = 1
+				chip.max = -1
+			case '*':
+				chip.min = 0
+				chip.max = -1
+			case '?':
+				chip.min = 0
+				chip.max = 1
 			}
 			i++
 		}
-		targetLength++
+		toks = append(toks, chip)
 	}
 
-	for i := 0; i <= len(line)-targetLength; i++ {
-		ptr := 0
-		typ := 0
+	matchOne := func(t token, b byte) (bool, error) {
+		if t.isEsc {
+			if fn, ok := handlers[string(t.ch)]; ok {
+				return fn([]byte{b})
+			}
+			return false, fmt.Errorf("Unknown type")
+		}
+		return b == t.ch, nil
+	}
 
-		if isEnd {
-			i = len(line) - targetLength
+	minTotal := 0
+	for _, t := range toks {
+		minTotal += t.min
+	}
+
+	if isBegin && isEnd && len(line) != minTotal {
+		return false, nil
+	}
+	if len(line) < minTotal {
+		return false, nil
+	}
+
+	var matchAt func(pos, idx int) (bool, error)
+	matchAt = func(pos, idx int) (bool, error) {
+		if idx == len(toks) {
+			if isEnd {
+				return pos == len(line), nil
+			}
+			return true, nil
+		}
+		t := toks[idx]
+		remaining := len(line) - pos
+		upper := t.max
+
+		if upper == -1 || upper > remaining {
+			upper = remaining
 		}
 
-		for j := 0; j < targetLength; j++ {
-			if pattern[ptr] == '\\' {
-				ptr++
-				typ = 1
+		minRemain := 0
+		for i := idx + 1; i < len(toks); i++ {
+			minRemain += toks[i].min
+		}
+
+		for i := upper; i >= t.min; i++ {
+			if len(line)-(pos+i) < minRemain {
+				continue
 			}
-			if typ == 0 {
-				if line[i+j] != pattern[ptr] {
+			okAll := true
+
+			for j := 0; j < i; j++ {
+				ok, err := matchOne(t, line[pos+j])
+				if err != nil {
+					return false, err
+				}
+				if !ok {
+					okAll = false
 					break
 				}
-			} else {
-				if fn, ok := handlers[string(pattern[ptr])]; ok {
-					okMatch, err := fn(line[i+j : i+j+1])
-					if err != nil {
-						return false, err
-					}
-					if !okMatch {
-						break
-					}
-				} else {
-					return false, fmt.Errorf("unknown escape: \\%c", pattern[ptr])
-				}
-
-				typ = 0
 			}
-			ptr++
-			if j+1 == targetLength {
+
+			if !okAll {
+				continue
+			}
+
+			ok, err := matchAt(pos+i, idx+1)
+
+			if err != nil {
+				return false, err
+			}
+
+			if ok {
 				return true, nil
 			}
 		}
+		return false, nil
+	}
 
-		if isBegin {
-			break
+	LeftP := 0
+	RightP := len(line) - minTotal
+
+	if isBegin {
+		RightP = 0
+	}
+
+	if isEnd {
+		LeftP = max(0, len(line)-minTotal)
+		RightP = LeftP
+	}
+
+	for i := LeftP; i <= RightP; i++ {
+		ok, err := matchAt(i, 0)
+		if err != nil {
+			return false, err
+		}
+		if ok {
+			return true, nil
 		}
 	}
 
