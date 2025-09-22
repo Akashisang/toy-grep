@@ -53,6 +53,37 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchNegativeCharGroup(line, pattern)
 	}
 
+	if pattern[0] == '(' && pattern[len(pattern)-1] == ')' && strings.Contains(pattern, "|") {
+		pattern = pattern[1 : len(pattern)-1]
+		for {
+			idx := strings.IndexByte(pattern, '|')
+			if idx < 0 {
+				break
+			}
+			ok, err := matchLine(line, pattern[:idx])
+
+			if err != nil {
+				return false, err
+			}
+			if ok {
+				return true, nil
+			}
+			pattern = pattern[idx+1:]
+		}
+		if len(pattern) > 0 {
+			ok, err := matchLine(line, pattern)
+
+			if err != nil {
+				return false, err
+			}
+			if ok {
+				return true, nil
+			}
+		}
+
+		return false, nil
+	}
+
 	isBegin := strings.HasPrefix(pattern, "^")
 	isEnd := strings.HasSuffix(pattern, "$")
 
