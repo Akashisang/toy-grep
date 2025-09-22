@@ -71,7 +71,7 @@ func matchCharClass(line []byte, pattern string, typ int) (bool, error) {
 			}
 		}
 
-		if isBegin {
+		if typ == 1 {
 			break
 		}
 	}
