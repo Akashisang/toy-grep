@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"unicode/utf8"
 )
 
 // Ensures gofmt doesn't remove the "bytes" import above (feel free to remove this!)
@@ -43,16 +42,6 @@ func matchLine(line []byte, pattern string) (bool, error) {
 
 	var ok bool
 
-	type matcher func([]byte) (bool, error)
-	handlers := map[string]matcher{
-		"\\d": matchDigit,
-		"\\w": matchWordChar,
-	}
-
-	if h, found := handlers[pattern]; found {
-		return h(line)
-	}
-
 	if len(pattern) >= 3 &&
 		pattern[0] == '[' && pattern[len(pattern)-1] == ']' &&
 		(len(pattern) == 3 || pattern[1] != '^') {
@@ -65,10 +54,5 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchNegativeCharGroup(line, pattern)
 	}
 
-	if utf8.RuneCountInString(pattern) == 1 {
-		ok = bytes.ContainsAny(line, pattern)
-		return ok, nil
-	}
-
-	return false, fmt.Errorf("unsupported pattern: %q", pattern)
+	return matchCharClass(line, pattern)
 }
