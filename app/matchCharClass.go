@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-func matchCharClass(line []byte, pattern string, isBegin bool) (bool, error) {
+func matchCharClass(line []byte, pattern string, typ int) (bool, error) {
 	if len(pattern) == 0 {
 		return true, nil
 	}
@@ -36,6 +36,10 @@ func matchCharClass(line []byte, pattern string, isBegin bool) (bool, error) {
 	for i := 0; i <= len(line)-targetLength; i++ {
 		ptr := 0
 		typ := 0
+
+		if typ == 2 {
+			i = len(line) - targetLength
+		}
 
 		for j := 0; j < targetLength; j++ {
 			if pattern[ptr] == '\\' {

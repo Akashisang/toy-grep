@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 )
 
 // Ensures gofmt doesn't remove the "bytes" import above (feel free to remove this!)
@@ -52,9 +53,13 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchNegativeCharGroup(line, pattern)
 	}
 
-	if pattern[0] == '^' {
-		return matchCharClass(line, pattern[1:], true)
+	if strings.HasPrefix(pattern, "^") {
+		return matchCharClass(line, pattern[1:], 1)
 	}
 
-	return matchCharClass(line, pattern, false)
+	if strings.HasSuffix(pattern, "$") {
+		return matchCharClass(line, pattern[1:], 2)
+	}
+
+	return matchCharClass(line, pattern, 0)
 }
