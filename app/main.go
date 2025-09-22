@@ -40,8 +40,6 @@ func main() {
 
 func matchLine(line []byte, pattern string) (bool, error) {
 
-	var ok bool
-
 	if len(pattern) >= 3 &&
 		pattern[0] == '[' && pattern[len(pattern)-1] == ']' &&
 		(len(pattern) == 3 || pattern[1] != '^') {
