@@ -16,7 +16,8 @@ func matchCharClass(line []byte, pattern string) (bool, error) {
 		},
 		"w": func(b []byte) (bool, error) {
 			return (b[0] >= 'a' && b[0] <= 'z') ||
-				(b[0] >= 'A' && b[0] <= 'Z'), nil
+				(b[0] >= 'A' && b[0] <= 'Z') ||
+				(b[0] >= '0' && b[0] <= '9'), nil
 		},
 	}
 
