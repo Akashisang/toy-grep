@@ -53,13 +53,7 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchNegativeCharGroup(line, pattern)
 	}
 
-	if strings.HasPrefix(pattern, "^") {
-		return matchCharClass(line, pattern[1:], 1)
-	}
-
-	if strings.HasSuffix(pattern, "$") {
-		return matchCharClass(line, pattern[:len(pattern)-1], 2)
-	}
-
-	return matchCharClass(line, pattern, 0)
+	return matchCharClass(line, pattern,
+		strings.HasPrefix(pattern, "^"),
+		strings.HasSuffix(pattern, "$"))
 }
