@@ -53,7 +53,7 @@ func matchLine(line []byte, pattern string) (bool, error) {
 	}
 
 	if pattern[0] == '^' {
-		matchCharClass(line, pattern[1:], true)
+		return matchCharClass(line, pattern[1:], true)
 	}
 
 	return matchCharClass(line, pattern, false)
