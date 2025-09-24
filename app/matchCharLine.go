@@ -109,7 +109,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			return false, fmt.Errorf("Invalid Structure")
 		}
 		captureSize := len(capture)
-		capture[captureSize] = "114514"
+		capture[captureSize+1] = "114514"
 
 		splitPos := findSplitPos(pattern)
 		if splitPos == -1 {
