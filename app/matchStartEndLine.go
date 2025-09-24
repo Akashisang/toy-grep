@@ -114,16 +114,6 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 					}
 					newCapture[len(newCapture)+1] = string(line[:i])
 
-					if i == len(line) {
-						if rPos+1 == len(pattern) {
-							for k, v := range newCapture {
-								capture[k] = v
-							}
-							return true, nil
-						}
-						return false, nil
-					}
-
 					if ok, _ := matchStartEndLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
 						for k, v := range newCapture {
 							capture[k] = v
@@ -145,16 +135,6 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 						newCapture[k] = v
 					}
 					newCapture[len(newCapture)+1] = string(line[:i])
-
-					if i == len(line) {
-						if len(remainingPattern) == 0 {
-							for k, v := range newCapture {
-								capture[k] = v
-							}
-							return true, nil
-						}
-						continue
-					}
 
 					if ok, _ := matchStartEndLineMap(line[i:], remainingPattern, newCapture); ok {
 						for k, v := range newCapture {

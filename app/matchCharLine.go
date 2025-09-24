@@ -104,24 +104,14 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			captureSection := pattern[lPos+1 : rPos]
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchStartEndLineMap(line[:i], captureSection, capture); ok {
+				if ok, _ := matchCharLineMap(line[:i], captureSection, capture); ok {
 					newCapture := make(map[int]string)
 					for k, v := range capture {
 						newCapture[k] = v
 					}
 					newCapture[len(newCapture)+1] = string(line[:i])
 
-					if i == len(line) {
-						if rPos+1 == len(pattern) {
-							for k, v := range newCapture {
-								capture[k] = v
-							}
-							return true, nil
-						}
-						return false, nil
-					}
-
-					if ok, _ := matchStartEndLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
+					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -136,24 +126,14 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			remainingPattern := pattern[rPos+1:]
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchStartEndLineMap(line[:i], leftBranch, capture); ok {
+				if ok, _ := matchCharLineMap(line[:i], leftBranch, capture); ok {
 					newCapture := make(map[int]string)
 					for k, v := range capture {
 						newCapture[k] = v
 					}
 					newCapture[len(newCapture)+1] = string(line[:i])
 
-					if i == len(line) {
-						if len(remainingPattern) == 0 {
-							for k, v := range newCapture {
-								capture[k] = v
-							}
-							return true, nil
-						}
-						continue
-					}
-
-					if ok, _ := matchStartEndLineMap(line[i:], remainingPattern, newCapture); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -163,7 +143,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			}
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchStartEndLineMap(line[:i], rightBranch, capture); ok {
+				if ok, _ := matchCharLineMap(line[:i], rightBranch, capture); ok {
 					newCapture := make(map[int]string)
 					for k, v := range capture {
 						newCapture[k] = v
@@ -180,7 +160,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 						continue
 					}
 
-					if ok, _ := matchStartEndLineMap(line[i:], remainingPattern, newCapture); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
