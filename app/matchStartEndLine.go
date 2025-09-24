@@ -58,7 +58,6 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 				return false, nil
 			}
 
-			// 至少匹配一个字符
 			i := 0
 			for i < len(line) && matchCharClass(line[i]) {
 				i++
@@ -117,28 +116,84 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 
 					if i == len(line) {
 						if rPos+1 == len(pattern) {
+							for k, v := range newCapture {
+								capture[k] = v
+							}
 							return true, nil
 						}
 						return false, nil
 					}
 
 					if ok, _ := matchStartEndLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
+						for k, v := range newCapture {
+							capture[k] = v
+						}
 						return true, nil
 					}
-
 				}
 			}
 			return false, nil
-		}
+		} else {
+			leftBranch := pattern[lPos+1 : splitPos]
+			rightBranch := pattern[splitPos+1 : rPos]
+			remainingPattern := pattern[rPos+1:]
 
-		if ok, _ := matchStartEndLineMap(line, pattern[lPos+1:splitPos]+pattern[rPos+1:], capture); ok {
-			return true, nil
-		}
+			for i := 0; i <= len(line); i++ {
+				if ok, _ := matchStartEndLineMap(line[:i], leftBranch, capture); ok {
+					newCapture := make(map[int]string)
+					for k, v := range capture {
+						newCapture[k] = v
+					}
+					newCapture[len(newCapture)+1] = string(line[:i])
 
-		if ok, _ := matchStartEndLineMap(line, pattern[splitPos+1:rPos]+pattern[rPos+1:], capture); ok {
-			return true, nil
+					if i == len(line) {
+						if len(remainingPattern) == 0 {
+							for k, v := range newCapture {
+								capture[k] = v
+							}
+							return true, nil
+						}
+						continue
+					}
+
+					if ok, _ := matchStartEndLineMap(line[i:], remainingPattern, newCapture); ok {
+						for k, v := range newCapture {
+							capture[k] = v
+						}
+						return true, nil
+					}
+				}
+			}
+
+			for i := 0; i <= len(line); i++ {
+				if ok, _ := matchStartEndLineMap(line[:i], rightBranch, capture); ok {
+					newCapture := make(map[int]string)
+					for k, v := range capture {
+						newCapture[k] = v
+					}
+					newCapture[len(newCapture)+1] = string(line[:i])
+
+					if i == len(line) {
+						if len(remainingPattern) == 0 {
+							for k, v := range newCapture {
+								capture[k] = v
+							}
+							return true, nil
+						}
+						continue
+					}
+
+					if ok, _ := matchStartEndLineMap(line[i:], remainingPattern, newCapture); ok {
+						for k, v := range newCapture {
+							capture[k] = v
+						}
+						return true, nil
+					}
+				}
+			}
+
+			return false, nil
 		}
-		return false, nil
 	}
 
 	if strings.HasPrefix(pattern, "\\") && len(pattern) >= 2 && (pattern[1] >= '1' && pattern[1] <= '9') {
