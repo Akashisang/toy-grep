@@ -36,6 +36,13 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 					}
 					newCapture[len(newCapture)+1] = string(line[:i])
 
+					if i == len(line) {
+						if rPos+1 == len(pattern) {
+							return true, nil
+						}
+						return false, nil
+					}
+
 					if ok, _ := matchStartEndLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
 						return true, nil
 					}
@@ -62,6 +69,7 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 			}
 			return false, nil
 		}
+		return false, nil
 	}
 
 	var matchChar func(byte) bool

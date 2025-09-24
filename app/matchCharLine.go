@@ -65,6 +65,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			}
 			return false, nil
 		}
+		return false, nil
 	}
 
 	var matchChar func(byte) bool
