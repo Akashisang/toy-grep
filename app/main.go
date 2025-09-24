@@ -67,9 +67,22 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchEndLine(line, pattern[:len(pattern)-1])
 	}
 
-	for i := 0; i < len(line); i++ {
-		if ok, _ := matchCharLine(line[i:], pattern); ok {
-			return true, nil
+	// Check if the pattern contains capturing groups or backreferences
+	hasCapturingGroups := strings.Contains(pattern, "(") || strings.Contains(pattern, "\\")
+
+	if hasCapturingGroups {
+		// For patterns with capturing groups, try to match from each position
+		for i := 0; i <= len(line); i++ {
+			if ok, _ := matchCharLine(line[i:], pattern); ok {
+				return true, nil
+			}
+		}
+	} else {
+		// For simple patterns, try to match from each position
+		for i := 0; i < len(line); i++ {
+			if ok, _ := matchCharLine(line[i:], pattern); ok {
+				return true, nil
+			}
 		}
 	}
 
