@@ -19,37 +19,36 @@ func main() {
 		os.Exit(2) // 1 means no lines were selected, >1 means error
 	}
 
-	// 添加调试代码
 	if len(os.Args) > 3 && os.Args[3] == "debug" {
 		line := []byte("simple")
 		pattern := "simple"
-		
+
 		fmt.Printf("Testing line: %q\n", string(line))
 		fmt.Printf("Testing pattern: %q\n", pattern)
-		
+
 		result, err := matchLine(line, pattern)
 		if err != nil {
 			fmt.Printf("Error: %v\n", err)
 		}
 		fmt.Printf("Result: %t\n", result)
-		
+
 		// Test with anchors
 		pattern = "^simple$"
 		fmt.Printf("Testing pattern with anchors: %q\n", pattern)
-		
+
 		result, err = matchLine(line, pattern)
 		if err != nil {
 			fmt.Printf("Error: %v\n", err)
 		}
 		fmt.Printf("Result with anchors: %t\n", result)
-		
+
 		// Test nested groups case
 		line2 := []byte("apple pie apple pie")
 		pattern2 := "^((\\w+) (\\w+)) \\2 \\3$"
 		fmt.Printf("\nTesting nested groups:\n")
 		fmt.Printf("Line: %q\n", string(line2))
 		fmt.Printf("Pattern: %q\n", pattern2)
-		
+
 		result2, err2 := matchLine(line2, pattern2)
 		if err2 != nil {
 			fmt.Printf("Error: %v\n", err2)
@@ -62,16 +61,16 @@ func main() {
 		fmt.Printf("\nTesting original problem:\n")
 		fmt.Printf("Line: %q\n", string(line3))
 		fmt.Printf("Pattern: %q\n", pattern3)
-		
+
 		result3, err3 := matchLine(line3, pattern3)
 		if err3 != nil {
 			fmt.Printf("Error: %v\n", err3)
 		}
 		fmt.Printf("Result: %t\n", result3)
-		
+
 		os.Exit(0)
 	}
-	
+
 	pattern := os.Args[2]
 	// line := []byte("I see 1 cat")
 	line, err := io.ReadAll(os.Stdin)
@@ -79,12 +78,12 @@ func main() {
 		fmt.Fprintf(os.Stderr, "error: read input text: %v\n", err)
 		os.Exit(2)
 	}
-	
+
 	// Remove BOM if present
 	if len(line) >= 3 && line[0] == 0xEF && line[1] == 0xBB && line[2] == 0xBF {
 		line = line[3:]
 	}
-	
+
 	// Remove trailing whitespace (newlines, carriage returns, etc.)
 	for len(line) > 0 && (line[len(line)-1] == '\n' || line[len(line)-1] == '\r') {
 		line = line[:len(line)-1]

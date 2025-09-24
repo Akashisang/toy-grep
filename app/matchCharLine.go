@@ -118,26 +118,26 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 		if splitPos == -1 {
 			captureSection := pattern[lPos+1 : rPos]
 			remainingPattern := pattern[rPos+1:]
-		for i := len(line); i >= 0; i-- {
-			newCapture := make(map[int]string)
-			for k, v := range capture {
-				newCapture[k] = v
-			}
+			for i := len(line); i >= 0; i-- {
+				newCapture := make(map[int]string)
+				for k, v := range capture {
+					newCapture[k] = v
+				}
 
-			newGroupCounter := *groupCounter
+				newGroupCounter := *groupCounter
 
-			if ok, _ := matchCharLineMap(line[:i], captureSection, newCapture, true, &newGroupCounter); ok {
-				newCapture[currentGroupIndex] = string(line[:i])
+				if ok, _ := matchCharLineMap(line[:i], captureSection, newCapture, true, &newGroupCounter); ok {
+					newCapture[currentGroupIndex] = string(line[:i])
 
-				if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, &newGroupCounter); ok {
-					*groupCounter = newGroupCounter
-					for k, v := range newCapture {
-						capture[k] = v
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, &newGroupCounter); ok {
+						*groupCounter = newGroupCounter
+						for k, v := range newCapture {
+							capture[k] = v
+						}
+						return true, nil
 					}
-					return true, nil
 				}
 			}
-		}
 			return false, nil
 		} else {
 			leftBranch := pattern[lPos+1 : splitPos]
@@ -208,7 +208,6 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			}
 			return false, nil
 		}
-		// 如果反向引用的组还没有捕获，这应该是一个失败
 		return false, nil
 	}
 
