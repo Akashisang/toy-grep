@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"io"
 	"os"
 	"strings"
 	"unicode/utf8"
@@ -20,12 +19,12 @@ func main() {
 	}
 
 	pattern := os.Args[2]
-	//line := []byte("a cat")
-	line, err := io.ReadAll(os.Stdin)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error: read input text: %v\n", err)
-		os.Exit(2)
-	}
+	line := []byte("I see 1 cat")
+	// line, err := io.ReadAll(os.Stdin)
+	// if err != nil {
+	// 	fmt.Fprintf(os.Stderr, "error: read input text: %v\n", err)
+	// 	os.Exit(2)
+	// }
 
 	ok, err := matchLine(line, pattern)
 	if err != nil {

@@ -25,11 +25,11 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 			return false, fmt.Errorf("Invalid Structure")
 		}
 
-		if ok, _ := matchCharLine(line, pattern[lPos+1:splitPos]+pattern[rPos+1:]); ok {
+		if ok, _ := matchStartEndLine(line, pattern[lPos+1:splitPos]+pattern[rPos+1:]); ok {
 			return true, nil
 		}
 
-		if ok, _ := matchCharLine(line, pattern[splitPos+1:rPos]+pattern[rPos+1:]); ok {
+		if ok, _ := matchStartEndLine(line, pattern[splitPos+1:rPos]+pattern[rPos+1:]); ok {
 			return true, nil
 		}
 		return false, nil
@@ -85,7 +85,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(pattern[i]) {
-				ok, _ = matchCharLine(line[i+1:], pattern)
+				ok, _ = matchStartEndLine(line[i+1:], pattern)
 				if ok {
 					return true, nil
 				}
@@ -100,7 +100,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		var ok bool
 
-		ok, _ = matchCharLine(line, pattern)
+		ok, _ = matchStartEndLine(line, pattern)
 
 		if ok {
 			return true, nil
@@ -108,7 +108,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(pattern[i]) {
-				ok, _ = matchCharLine(line[i+1:], pattern)
+				ok, _ = matchStartEndLine(line[i+1:], pattern)
 				if ok {
 					return true, nil
 				}
@@ -125,7 +125,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		var ok bool
 
-		ok, _ = matchCharLine(line, pattern)
+		ok, _ = matchStartEndLine(line, pattern)
 
 		if ok {
 			return true, nil
@@ -134,7 +134,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		}
 
 		if matchChar(pattern[0]) {
-			ok, _ = matchCharLine(line[1:], pattern)
+			ok, _ = matchStartEndLine(line[1:], pattern)
 			if ok {
 				return true, nil
 			}
@@ -147,7 +147,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 	}
 
 	if matchChar(pattern[0]) {
-		ok, _ := matchCharLine(line[1:], pattern)
+		ok, _ := matchStartEndLine(line[1:], pattern)
 		if ok {
 			return true, nil
 		}
