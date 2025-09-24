@@ -17,6 +17,85 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 		return false, nil
 	}
 
+	if strings.HasPrefix(pattern, "[") {
+		closeBracket := strings.Index(pattern, "]")
+		if closeBracket == -1 {
+			return false, fmt.Errorf("Invalid character class")
+		}
+
+		charClass := pattern[1:closeBracket]
+		remainingPattern := pattern[closeBracket+1:]
+
+		isNegative := strings.HasPrefix(charClass, "^")
+		if isNegative {
+			charClass = charClass[1:]
+		}
+
+		var matchCharClass func(byte) bool
+		if isNegative {
+			matchCharClass = func(b byte) bool {
+				for _, c := range charClass {
+					if b == byte(c) {
+						return false
+					}
+				}
+				return true
+			}
+		} else {
+			matchCharClass = func(b byte) bool {
+				for _, c := range charClass {
+					if b == byte(c) {
+						return true
+					}
+				}
+				return false
+			}
+		}
+
+		if strings.HasPrefix(remainingPattern, "+") {
+			remainingPattern = remainingPattern[1:]
+			if len(line) == 0 {
+				return false, nil
+			}
+
+			// 至少匹配一个字符
+			i := 0
+			for i < len(line) && matchCharClass(line[i]) {
+				i++
+			}
+
+			if i == 0 {
+				return false, nil
+			}
+
+			for j := 1; j <= i; j++ {
+				if ok, _ := matchStartEndLineMap(line[j:], remainingPattern, capture); ok {
+					return true, nil
+				}
+			}
+			return false, nil
+		} else if strings.HasPrefix(remainingPattern, "*") {
+			remainingPattern = remainingPattern[1:]
+
+			i := 0
+			for i < len(line) && matchCharClass(line[i]) {
+				i++
+			}
+
+			for j := 0; j <= i; j++ {
+				if ok, _ := matchStartEndLineMap(line[j:], remainingPattern, capture); ok {
+					return true, nil
+				}
+			}
+			return false, nil
+		} else {
+			if len(line) == 0 || !matchCharClass(line[0]) {
+				return false, nil
+			}
+			return matchStartEndLineMap(line[1:], remainingPattern, capture)
+		}
+	}
+
 	if strings.HasPrefix(pattern, "(") {
 		lPos := 0
 		rPos := findRPpos(pattern)
