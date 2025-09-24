@@ -6,12 +6,22 @@ import (
 )
 
 func matchCharLine(line []byte, pattern string) (bool, error) {
-	return matchCharLineMap(line, pattern, make(map[int]string))
+	return matchCharLineMap(line, pattern, make(map[int]string), true)
 }
 
-func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool, error) {
-	if len(pattern) == 0 {
-		return true, nil
+func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmpty bool) (bool, error) {
+
+	if beEmpty {
+		if len(pattern) == 0 {
+			return true, nil
+		}
+	} else {
+		if len(pattern) == 0 {
+			if len(line) == 0 {
+				return true, nil
+			}
+			return false, nil
+		}
 	}
 
 	if strings.HasPrefix(pattern, "[") {
@@ -65,7 +75,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			}
 
 			for j := 1; j <= i; j++ {
-				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture); ok {
+				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture, beEmpty); ok {
 					return true, nil
 				}
 			}
@@ -79,7 +89,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			}
 
 			for j := 0; j <= i; j++ {
-				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture); ok {
+				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture, beEmpty); ok {
 					return true, nil
 				}
 			}
@@ -88,7 +98,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			if len(line) == 0 || !matchCharClass(line[0]) {
 				return false, nil
 			}
-			return matchCharLineMap(line[1:], remainingPattern, capture)
+			return matchCharLineMap(line[1:], remainingPattern, capture, beEmpty)
 		}
 	}
 
@@ -98,20 +108,21 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 		if rPos == -1 {
 			return false, fmt.Errorf("Invalid Structure")
 		}
+		captureSize := len(capture)
 
 		splitPos := findSplitPos(pattern)
 		if splitPos == -1 {
 			captureSection := pattern[lPos+1 : rPos]
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchCharLineMap(line[:i], captureSection, capture); ok {
+				if ok, _ := matchCharLineMap(line[:i], captureSection, capture, beEmpty); ok {
 					newCapture := make(map[int]string)
 					for k, v := range capture {
 						newCapture[k] = v
 					}
-					newCapture[len(newCapture)+1] = string(line[:i])
+					newCapture[captureSize+1] = string(line[:i])
 
-					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
+					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture, beEmpty); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -126,14 +137,14 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			remainingPattern := pattern[rPos+1:]
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchCharLineMap(line[:i], leftBranch, capture); ok {
+				if ok, _ := matchCharLineMap(line[:i], leftBranch, capture, beEmpty); ok {
 					newCapture := make(map[int]string)
 					for k, v := range capture {
 						newCapture[k] = v
 					}
-					newCapture[len(newCapture)+1] = string(line[:i])
+					newCapture[captureSize+1] = string(line[:i])
 
-					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -143,7 +154,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 			}
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchCharLineMap(line[:i], rightBranch, capture); ok {
+				if ok, _ := matchCharLineMap(line[:i], rightBranch, capture, beEmpty); ok {
 					newCapture := make(map[int]string)
 					for k, v := range capture {
 						newCapture[k] = v
@@ -160,7 +171,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 						continue
 					}
 
-					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -176,7 +187,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 	if strings.HasPrefix(pattern, "\\") && len(pattern) >= 2 && (pattern[1] >= '1' && pattern[1] <= '9') {
 		if capturedText, ok := capture[int(pattern[1]-'0')]; ok {
 			if len(line) >= len(capturedText) && string(line[:len(capturedText)]) == capturedText {
-				return matchCharLineMap(line[len(capturedText):], pattern[2:], capture)
+				return matchCharLineMap(line[len(capturedText):], pattern[2:], capture, beEmpty)
 			}
 			return false, nil
 		}
@@ -233,7 +244,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(line[i]) {
-				ok, _ = matchCharLineMap(line[i+1:], pattern, capture)
+				ok, _ = matchCharLineMap(line[i+1:], pattern, capture, beEmpty)
 				if ok {
 					return true, nil
 				}
@@ -248,7 +259,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 
 		var ok bool
 
-		ok, _ = matchCharLineMap(line, pattern, capture)
+		ok, _ = matchCharLineMap(line, pattern, capture, beEmpty)
 
 		if ok {
 			return true, nil
@@ -256,7 +267,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(line[i]) {
-				ok, _ = matchCharLineMap(line[i+1:], pattern, capture)
+				ok, _ = matchCharLineMap(line[i+1:], pattern, capture, beEmpty)
 				if ok {
 					return true, nil
 				}
@@ -273,7 +284,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 
 		var ok bool
 
-		ok, _ = matchCharLineMap(line, pattern, capture)
+		ok, _ = matchCharLineMap(line, pattern, capture, beEmpty)
 
 		if ok {
 			return true, nil
@@ -282,7 +293,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 		}
 
 		if matchChar(line[0]) {
-			ok, _ = matchCharLineMap(line[1:], pattern, capture)
+			ok, _ = matchCharLineMap(line[1:], pattern, capture, beEmpty)
 			if ok {
 				return true, nil
 			}
@@ -295,7 +306,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 	}
 
 	if matchChar(line[0]) {
-		ok, _ := matchCharLineMap(line[1:], pattern, capture)
+		ok, _ := matchCharLineMap(line[1:], pattern, capture, beEmpty)
 		if ok {
 			return true, nil
 		}
