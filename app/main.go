@@ -45,19 +45,6 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return true, nil
 	}
 
-	// 检查是否包含复杂的正则表达式特征（分组、反向引用等）
-	hasComplexFeatures := strings.Contains(pattern, "(") || 
-		strings.Contains(pattern, "\\1") || strings.Contains(pattern, "\\2") || 
-		strings.Contains(pattern, "\\3") || strings.Contains(pattern, "\\4") ||
-		strings.Contains(pattern, "\\5") || strings.Contains(pattern, "\\6") ||
-		strings.Contains(pattern, "\\7") || strings.Contains(pattern, "\\8") ||
-		strings.Contains(pattern, "\\9")
-
-	if hasComplexFeatures {
-		// 对于包含分组和反向引用的复杂模式，直接使用 matchCharLine
-		return matchCharLine(line, pattern)
-	}
-
 	if strings.HasPrefix(pattern, "[") && strings.HasSuffix(pattern, "]") {
 		pattern = pattern[1 : len(pattern)-1]
 

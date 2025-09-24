@@ -117,6 +117,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 		splitPos := findSplitPos(pattern)
 		if splitPos == -1 {
 			captureSection := pattern[lPos+1 : rPos]
+			remainingPattern := pattern[rPos+1:]
 
 			for i := 0; i <= len(line); i++ {
 				newCapture := make(map[int]string)
@@ -126,12 +127,11 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 
 				newGroupCounter := *groupCounter
 
-				if ok, _ := matchCharLineMap(line[:i], captureSection, newCapture, beEmpty, &newGroupCounter); ok {
+				if ok, _ := matchCharLineMap(line[:i], captureSection, newCapture, true, &newGroupCounter); ok {
 					newCapture[currentGroupIndex] = string(line[:i])
 
-					*groupCounter = newGroupCounter
-
-					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture, beEmpty, groupCounter); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, &newGroupCounter); ok {
+						*groupCounter = newGroupCounter
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -153,12 +153,11 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 
 				newGroupCounter := *groupCounter
 
-				if ok, _ := matchCharLineMap(line[:i], leftBranch, newCapture, beEmpty, &newGroupCounter); ok {
+				if ok, _ := matchCharLineMap(line[:i], leftBranch, newCapture, true, &newGroupCounter); ok {
 					newCapture[currentGroupIndex] = string(line[:i])
 
-					*groupCounter = newGroupCounter
-
-					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, groupCounter); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, &newGroupCounter); ok {
+						*groupCounter = newGroupCounter
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -174,13 +173,12 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 				}
 				newGroupCounter := *groupCounter
 
-				if ok, _ := matchCharLineMap(line[:i], rightBranch, newCapture, beEmpty, &newGroupCounter); ok {
+				if ok, _ := matchCharLineMap(line[:i], rightBranch, newCapture, true, &newGroupCounter); ok {
 					newCapture[currentGroupIndex] = string(line[:i])
-
-					*groupCounter = newGroupCounter
 
 					if i == len(line) {
 						if len(remainingPattern) == 0 {
+							*groupCounter = newGroupCounter
 							for k, v := range newCapture {
 								capture[k] = v
 							}
@@ -189,7 +187,8 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 						continue
 					}
 
-					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, groupCounter); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, &newGroupCounter); ok {
+						*groupCounter = newGroupCounter
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -203,12 +202,14 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 	}
 
 	if strings.HasPrefix(pattern, "\\") && len(pattern) >= 2 && (pattern[1] >= '1' && pattern[1] <= '9') {
-		if capturedText, ok := capture[int(pattern[1]-'0')]; ok {
+		groupNum := int(pattern[1] - '0')
+		if capturedText, ok := capture[groupNum]; ok {
 			if len(line) >= len(capturedText) && string(line[:len(capturedText)]) == capturedText {
 				return matchCharLineMap(line[len(capturedText):], pattern[2:], capture, beEmpty, groupCounter)
 			}
 			return false, nil
 		}
+		// 如果反向引用的组还没有捕获，这应该是一个失败
 		return false, nil
 	}
 
