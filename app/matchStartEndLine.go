@@ -58,7 +58,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		matchChar = func(b byte) bool {
 			return true
 		}
-		pattern = pattern[2:]
+		pattern = pattern[1:]
 	}
 
 	if matchChar == nil {
