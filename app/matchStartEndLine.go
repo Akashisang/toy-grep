@@ -49,7 +49,7 @@ func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (
 
 				}
 			}
-
+			return false, nil
 		}
 
 		if ok, _ := matchStartEndLineMap(line, pattern[lPos+1:splitPos]+pattern[rPos+1:], capture); ok {

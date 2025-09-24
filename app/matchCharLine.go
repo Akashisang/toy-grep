@@ -46,6 +46,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 
 				}
 			}
+			return false, nil
 		}
 
 		if ok, _ := matchCharLineMap(line, pattern[lPos+1:splitPos]+pattern[rPos+1:], capture); ok {
