@@ -65,8 +65,9 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 			return false, fmt.Errorf("Invalid Structure")
 		}
 
+		targetChar := pattern[0]
 		matchChar = func(b byte) bool {
-			return b == pattern[0]
+			return b == targetChar
 		}
 		pattern = pattern[1:]
 	}
