@@ -33,6 +33,13 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string) (bool
 					}
 					newCapture[len(newCapture)+1] = string(line[:i])
 
+					if i == len(line) {
+						if rPos+1 == len(pattern) {
+							return true, nil
+						}
+						return false, nil
+					}
+
 					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
 						return true, nil
 					}
