@@ -68,7 +68,7 @@ func matchLine(line []byte, pattern string) (bool, error) {
 	}
 
 	for i := 0; i < len(line); i++ {
-		if ok, _ := matchCharLine(line, pattern); ok {
+		if ok, _ := matchCharLine(line[i:], pattern); ok {
 			return true, nil
 		}
 	}

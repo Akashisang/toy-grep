@@ -80,7 +80,7 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 		var ok bool
 
 		for i := 0; i < len(line); i++ {
-			if matchChar(pattern[i]) {
+			if matchChar(line[i]) {
 				ok, _ = matchCharLine(line[i+1:], pattern)
 				if ok {
 					return true, nil
@@ -91,7 +91,7 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 		}
 	}
 
-	if strings.HasSuffix(pattern, "*") {
+	if strings.HasPrefix(pattern, "*") {
 		pattern = pattern[1:]
 
 		var ok bool
@@ -103,7 +103,7 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 		}
 
 		for i := 0; i < len(line); i++ {
-			if matchChar(pattern[i]) {
+			if matchChar(line[i]) {
 				ok, _ = matchCharLine(line[i+1:], pattern)
 				if ok {
 					return true, nil
@@ -116,7 +116,7 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 		return false, nil
 	}
 
-	if strings.HasSuffix(pattern, "?") {
+	if strings.HasPrefix(pattern, "?") {
 		pattern = pattern[1:]
 
 		var ok bool
@@ -129,7 +129,7 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 			return false, nil
 		}
 
-		if matchChar(pattern[0]) {
+		if matchChar(line[0]) {
 			ok, _ = matchCharLine(line[1:], pattern)
 			if ok {
 				return true, nil
@@ -142,7 +142,7 @@ func matchCharLine(line []byte, pattern string) (bool, error) {
 		return false, nil
 	}
 
-	if matchChar(pattern[0]) {
+	if matchChar(line[0]) {
 		ok, _ := matchCharLine(line[1:], pattern)
 		if ok {
 			return true, nil
