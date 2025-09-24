@@ -84,7 +84,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		var ok bool
 
 		for i := 0; i < len(line); i++ {
-			if matchChar(pattern[i]) {
+			if matchChar(line[i]) {
 				ok, _ = matchStartEndLine(line[i+1:], pattern)
 				if ok {
 					return true, nil
@@ -107,7 +107,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		}
 
 		for i := 0; i < len(line); i++ {
-			if matchChar(pattern[i]) {
+			if matchChar(line[i]) {
 				ok, _ = matchStartEndLine(line[i+1:], pattern)
 				if ok {
 					return true, nil
@@ -133,7 +133,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 			return false, nil
 		}
 
-		if matchChar(pattern[0]) {
+		if matchChar(line[0]) {
 			ok, _ = matchStartEndLine(line[1:], pattern)
 			if ok {
 				return true, nil
@@ -146,7 +146,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		return false, nil
 	}
 
-	if matchChar(pattern[0]) {
+	if matchChar(line[0]) {
 		ok, _ := matchStartEndLine(line[1:], pattern)
 		if ok {
 			return true, nil
