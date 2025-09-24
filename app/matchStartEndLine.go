@@ -54,7 +54,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		pattern = pattern[2:]
 	}
 
-	if strings.HasPrefix(pattern, "\\.") {
+	if strings.HasPrefix(pattern, ".") {
 		matchChar = func(b byte) bool {
 			return true
 		}
