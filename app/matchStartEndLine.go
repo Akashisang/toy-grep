@@ -1,5 +1,7 @@
 package main
 
 func matchStartEndLine(line []byte, pattern string) (bool, error) {
-	return matchCharLineMap(line, pattern, make(map[int]string), false)
+	capture := make(map[int]string)
+	groupCounter := 0
+	return matchCharLineMap(line, pattern, capture, false, &groupCounter)
 }

@@ -6,10 +6,12 @@ import (
 )
 
 func matchCharLine(line []byte, pattern string) (bool, error) {
-	return matchCharLineMap(line, pattern, make(map[int]string), true)
+	capture := make(map[int]string)
+	groupCounter := 0
+	return matchCharLineMap(line, pattern, capture, true, &groupCounter)
 }
 
-func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmpty bool) (bool, error) {
+func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmpty bool, groupCounter *int) (bool, error) {
 
 	if beEmpty {
 		if len(pattern) == 0 {
@@ -75,7 +77,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			}
 
 			for j := 1; j <= i; j++ {
-				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture, beEmpty); ok {
+				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture, beEmpty, groupCounter); ok {
 					return true, nil
 				}
 			}
@@ -89,7 +91,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			}
 
 			for j := 0; j <= i; j++ {
-				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture, beEmpty); ok {
+				if ok, _ := matchCharLineMap(line[j:], remainingPattern, capture, beEmpty, groupCounter); ok {
 					return true, nil
 				}
 			}
@@ -98,7 +100,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			if len(line) == 0 || !matchCharClass(line[0]) {
 				return false, nil
 			}
-			return matchCharLineMap(line[1:], remainingPattern, capture, beEmpty)
+			return matchCharLineMap(line[1:], remainingPattern, capture, beEmpty, groupCounter)
 		}
 	}
 
@@ -108,22 +110,25 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 		if rPos == -1 {
 			return false, fmt.Errorf("Invalid Structure")
 		}
-		captureSize := len(capture)
-		capture[captureSize+1] = "114514"
+
+		*groupCounter++
+		currentGroupIndex := *groupCounter
 
 		splitPos := findSplitPos(pattern)
 		if splitPos == -1 {
 			captureSection := pattern[lPos+1 : rPos]
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchCharLineMap(line[:i], captureSection, capture, beEmpty); ok {
-					newCapture := make(map[int]string)
-					for k, v := range capture {
-						newCapture[k] = v
-					}
-					newCapture[captureSize+1] = string(line[:i])
+				newCapture := make(map[int]string)
+				for k, v := range capture {
+					newCapture[k] = v
+				}
 
-					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture, beEmpty); ok {
+				if ok, _ := matchCharLineMap(line[:i], captureSection, newCapture, beEmpty, groupCounter); ok {
+					// 保存当前捕获组的内容
+					newCapture[currentGroupIndex] = string(line[:i])
+
+					if ok, _ := matchCharLineMap(line[i:], pattern[rPos+1:], newCapture, beEmpty, groupCounter); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -138,14 +143,15 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			remainingPattern := pattern[rPos+1:]
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchCharLineMap(line[:i], leftBranch, capture, beEmpty); ok {
-					newCapture := make(map[int]string)
-					for k, v := range capture {
-						newCapture[k] = v
-					}
-					newCapture[captureSize+1] = string(line[:i])
+				newCapture := make(map[int]string)
+				for k, v := range capture {
+					newCapture[k] = v
+				}
 
-					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty); ok {
+				if ok, _ := matchCharLineMap(line[:i], leftBranch, newCapture, beEmpty, groupCounter); ok {
+					newCapture[currentGroupIndex] = string(line[:i])
+
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, groupCounter); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -155,12 +161,13 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 			}
 
 			for i := 0; i <= len(line); i++ {
-				if ok, _ := matchCharLineMap(line[:i], rightBranch, capture, beEmpty); ok {
-					newCapture := make(map[int]string)
-					for k, v := range capture {
-						newCapture[k] = v
-					}
-					newCapture[len(newCapture)+1] = string(line[:i])
+				newCapture := make(map[int]string)
+				for k, v := range capture {
+					newCapture[k] = v
+				}
+
+				if ok, _ := matchCharLineMap(line[:i], rightBranch, newCapture, beEmpty, groupCounter); ok {
+					newCapture[currentGroupIndex] = string(line[:i])
 
 					if i == len(line) {
 						if len(remainingPattern) == 0 {
@@ -172,7 +179,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 						continue
 					}
 
-					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty); ok {
+					if ok, _ := matchCharLineMap(line[i:], remainingPattern, newCapture, beEmpty, groupCounter); ok {
 						for k, v := range newCapture {
 							capture[k] = v
 						}
@@ -188,7 +195,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 	if strings.HasPrefix(pattern, "\\") && len(pattern) >= 2 && (pattern[1] >= '1' && pattern[1] <= '9') {
 		if capturedText, ok := capture[int(pattern[1]-'0')]; ok {
 			if len(line) >= len(capturedText) && string(line[:len(capturedText)]) == capturedText {
-				return matchCharLineMap(line[len(capturedText):], pattern[2:], capture, beEmpty)
+				return matchCharLineMap(line[len(capturedText):], pattern[2:], capture, beEmpty, groupCounter)
 			}
 			return false, nil
 		}
@@ -245,7 +252,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(line[i]) {
-				ok, _ = matchCharLineMap(line[i+1:], pattern, capture, beEmpty)
+				ok, _ = matchCharLineMap(line[i+1:], pattern, capture, beEmpty, groupCounter)
 				if ok {
 					return true, nil
 				}
@@ -260,7 +267,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 
 		var ok bool
 
-		ok, _ = matchCharLineMap(line, pattern, capture, beEmpty)
+		ok, _ = matchCharLineMap(line, pattern, capture, beEmpty, groupCounter)
 
 		if ok {
 			return true, nil
@@ -268,7 +275,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(line[i]) {
-				ok, _ = matchCharLineMap(line[i+1:], pattern, capture, beEmpty)
+				ok, _ = matchCharLineMap(line[i+1:], pattern, capture, beEmpty, groupCounter)
 				if ok {
 					return true, nil
 				}
@@ -285,7 +292,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 
 		var ok bool
 
-		ok, _ = matchCharLineMap(line, pattern, capture, beEmpty)
+		ok, _ = matchCharLineMap(line, pattern, capture, beEmpty, groupCounter)
 
 		if ok {
 			return true, nil
@@ -294,7 +301,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 		}
 
 		if matchChar(line[0]) {
-			ok, _ = matchCharLineMap(line[1:], pattern, capture, beEmpty)
+			ok, _ = matchCharLineMap(line[1:], pattern, capture, beEmpty, groupCounter)
 			if ok {
 				return true, nil
 			}
@@ -307,7 +314,7 @@ func matchCharLineMap(line []byte, pattern string, capture map[int]string, beEmp
 	}
 
 	if matchChar(line[0]) {
-		ok, _ := matchCharLineMap(line[1:], pattern, capture, beEmpty)
+		ok, _ := matchCharLineMap(line[1:], pattern, capture, beEmpty, groupCounter)
 		if ok {
 			return true, nil
 		}
