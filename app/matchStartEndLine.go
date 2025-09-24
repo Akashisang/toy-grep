@@ -6,6 +6,10 @@ import (
 )
 
 func matchStartEndLine(line []byte, pattern string) (bool, error) {
+	return matchStartEndLineMap(line, pattern, make(map[int]string))
+}
+
+func matchStartEndLineMap(line []byte, pattern string, capture map[int]string) (bool, error) {
 	if len(pattern) == 0 {
 		if len(line) == 0 {
 			return true, nil
@@ -22,17 +26,42 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		splitPos := findSplitPos(pattern)
 		if splitPos == -1 {
-			return false, fmt.Errorf("Invalid Structure")
+			captureSection := pattern[lPos+1 : rPos]
+
+			for i := 0; i <= len(line); i++ {
+				if ok, _ := matchStartEndLineMap(line[:i], captureSection, capture); ok {
+					newCapture := make(map[int]string)
+					for k, v := range capture {
+						newCapture[k] = v
+					}
+					newCapture[len(newCapture)+1] = string(line[:i])
+
+					if ok, _ := matchStartEndLineMap(line[i:], pattern[rPos+1:], newCapture); ok {
+						return true, nil
+					}
+
+				}
+			}
+
 		}
 
-		if ok, _ := matchStartEndLine(line, pattern[lPos+1:splitPos]+pattern[rPos+1:]); ok {
+		if ok, _ := matchStartEndLineMap(line, pattern[lPos+1:splitPos]+pattern[rPos+1:], capture); ok {
 			return true, nil
 		}
 
-		if ok, _ := matchStartEndLine(line, pattern[splitPos+1:rPos]+pattern[rPos+1:]); ok {
+		if ok, _ := matchStartEndLineMap(line, pattern[splitPos+1:rPos]+pattern[rPos+1:], capture); ok {
 			return true, nil
 		}
 		return false, nil
+	}
+
+	if strings.HasPrefix(pattern, "\\") && len(pattern) >= 2 && (pattern[1] >= '1' && pattern[1] <= '9') {
+		if capturedText, ok := capture[int(pattern[1]-'0')]; ok {
+			if len(line) >= len(capturedText) && string(line[:len(capturedText)]) == capturedText {
+				return matchStartEndLineMap(line[len(capturedText):], pattern[2:], capture)
+			}
+			return false, nil
+		}
 	}
 
 	var matchChar func(byte) bool
@@ -85,7 +114,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(line[i]) {
-				ok, _ = matchStartEndLine(line[i+1:], pattern)
+				ok, _ = matchStartEndLineMap(line[i+1:], pattern, capture)
 				if ok {
 					return true, nil
 				}
@@ -100,7 +129,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		var ok bool
 
-		ok, _ = matchStartEndLine(line, pattern)
+		ok, _ = matchStartEndLineMap(line, pattern, capture)
 
 		if ok {
 			return true, nil
@@ -108,7 +137,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		for i := 0; i < len(line); i++ {
 			if matchChar(line[i]) {
-				ok, _ = matchStartEndLine(line[i+1:], pattern)
+				ok, _ = matchStartEndLineMap(line[i+1:], pattern, capture)
 				if ok {
 					return true, nil
 				}
@@ -125,7 +154,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 
 		var ok bool
 
-		ok, _ = matchStartEndLine(line, pattern)
+		ok, _ = matchStartEndLineMap(line, pattern, capture)
 
 		if ok {
 			return true, nil
@@ -134,7 +163,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		}
 
 		if matchChar(line[0]) {
-			ok, _ = matchStartEndLine(line[1:], pattern)
+			ok, _ = matchStartEndLineMap(line[1:], pattern, capture)
 			if ok {
 				return true, nil
 			}
@@ -147,7 +176,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 	}
 
 	if matchChar(line[0]) {
-		ok, _ := matchStartEndLine(line[1:], pattern)
+		ok, _ := matchStartEndLineMap(line[1:], pattern, capture)
 		if ok {
 			return true, nil
 		}
