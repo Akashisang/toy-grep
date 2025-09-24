@@ -95,7 +95,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		}
 	}
 
-	if strings.HasSuffix(pattern, "*") {
+	if strings.HasPrefix(pattern, "*") {
 		pattern = pattern[1:]
 
 		var ok bool
@@ -120,7 +120,7 @@ func matchStartEndLine(line []byte, pattern string) (bool, error) {
 		return false, nil
 	}
 
-	if strings.HasSuffix(pattern, "?") {
+	if strings.HasPrefix(pattern, "?") {
 		pattern = pattern[1:]
 
 		var ok bool
