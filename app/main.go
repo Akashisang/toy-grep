@@ -45,6 +45,17 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return true, nil
 	}
 
+	// Check if pattern contains groups or backreferences - use advanced matching
+	if strings.Contains(pattern, "(") || strings.Contains(pattern, "\\") {
+		// Use the advanced matching function that supports groups and backreferences
+		for i := 0; i <= len(line); i++ {
+			if ok, _ := matchCharLine(line[i:], pattern); ok {
+				return true, nil
+			}
+		}
+		return false, nil
+	}
+
 	if strings.HasPrefix(pattern, "[") && strings.HasSuffix(pattern, "]") {
 		pattern = pattern[1 : len(pattern)-1]
 
@@ -67,22 +78,9 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return matchEndLine(line, pattern[:len(pattern)-1])
 	}
 
-	// Check if the pattern contains capturing groups or backreferences
-	hasCapturingGroups := strings.Contains(pattern, "(") || strings.Contains(pattern, "\\")
-
-	if hasCapturingGroups {
-		// For patterns with capturing groups, try to match from each position
-		for i := 0; i <= len(line); i++ {
-			if ok, _ := matchCharLine(line[i:], pattern); ok {
-				return true, nil
-			}
-		}
-	} else {
-		// For simple patterns, try to match from each position
-		for i := 0; i < len(line); i++ {
-			if ok, _ := matchCharLine(line[i:], pattern); ok {
-				return true, nil
-			}
+	for i := 0; i < len(line); i++ {
+		if ok, _ := matchCharLine(line[i:], pattern); ok {
+			return true, nil
 		}
 	}
 
