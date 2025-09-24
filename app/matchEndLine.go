@@ -31,9 +31,9 @@ func matchEndLine(line []byte, pattern string) (bool, error) {
 		}
 	}
 
-	for i := 0; i < len(line); i++ {
-		if pattern[i] == '\\' {
-			if i == len(line)-1 {
+	for i := 0; i < len(PSlice); i++ {
+		if PSlice[i] == '\\' {
+			if i == len(PSlice)-1 {
 				return false, fmt.Errorf("Invalid Structure")
 			} else {
 				PSlice = SwapFromTo(PSlice, i+1, i)

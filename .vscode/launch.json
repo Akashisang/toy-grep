@@ -7,8 +7,8 @@
             "request": "launch",
             "mode": "debug",
             "program": "${workspaceFolder}/app",
-            "args": ["-E", "^I see \\d+ (cat|dog)s?$"],
-            "input": "a cat",
+            "args": ["-E", "blueberry$"],
+            "input": "grape_blueberry",
             "console": "integratedTerminal",
             "env": {},
             "showLog": true

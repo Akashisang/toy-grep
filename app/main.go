@@ -20,7 +20,7 @@ func main() {
 	}
 
 	pattern := os.Args[2]
-	// line := []byte("I see 1 cat")
+	// line := []byte("grape_blueberry")
 	line, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: read input text: %v\n", err)
