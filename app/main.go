@@ -45,15 +45,17 @@ func matchLine(line []byte, pattern string) (bool, error) {
 		return true, nil
 	}
 
-	// Check if pattern contains groups or backreferences - use advanced matching
-	if strings.Contains(pattern, "(") || strings.Contains(pattern, "\\") {
-		// Use the advanced matching function that supports groups and backreferences
-		for i := 0; i <= len(line); i++ {
-			if ok, _ := matchCharLine(line[i:], pattern); ok {
-				return true, nil
-			}
-		}
-		return false, nil
+	// 检查是否包含复杂的正则表达式特征（分组、反向引用等）
+	hasComplexFeatures := strings.Contains(pattern, "(") || 
+		strings.Contains(pattern, "\\1") || strings.Contains(pattern, "\\2") || 
+		strings.Contains(pattern, "\\3") || strings.Contains(pattern, "\\4") ||
+		strings.Contains(pattern, "\\5") || strings.Contains(pattern, "\\6") ||
+		strings.Contains(pattern, "\\7") || strings.Contains(pattern, "\\8") ||
+		strings.Contains(pattern, "\\9")
+
+	if hasComplexFeatures {
+		// 对于包含分组和反向引用的复杂模式，直接使用 matchCharLine
+		return matchCharLine(line, pattern)
 	}
 
 	if strings.HasPrefix(pattern, "[") && strings.HasSuffix(pattern, "]") {
