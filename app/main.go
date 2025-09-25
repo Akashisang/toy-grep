@@ -5,7 +5,9 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"unicode/utf8"
 )
@@ -18,6 +20,61 @@ func main() {
 	if len(os.Args) < 3 || os.Args[1] != "-E" || os.Args[2] != "-E" {
 		fmt.Fprintf(os.Stderr, "usage: mygrep -E <pattern>\n")
 		os.Exit(2) // 1 means no lines were selected, >1 means error
+	}
+
+	if len(os.Args) > 3 && os.Args[1] == "-r" && os.Args[2] == "-E" {
+		pattern := os.Args[3]
+		foundAll := false
+
+		rootDir := os.Args[4]
+
+		err := filepath.WalkDir(rootDir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				return nil
+			}
+
+			f, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+
+			defer f.Close()
+			scanner := bufio.NewScanner(f)
+
+			for scanner.Scan() {
+				lineBytes := []byte(scanner.Text())
+
+				ok, err := matchLine(lineBytes, pattern)
+
+				if err != nil {
+					return err
+				}
+
+				if ok {
+					foundAll = true
+					fmt.Printf("%s:%s", path, scanner.Text())
+				}
+			}
+
+			if err := scanner.Err(); err != nil {
+				return err
+			}
+			return nil
+		})
+
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+
+		if foundAll {
+			os.Exit(0)
+		}
+
+		os.Exit(1)
 	}
 
 	if len(os.Args) > 3 && os.Args[3] == "debug" {
