@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"fmt"
 	"io"
@@ -69,22 +70,62 @@ func main() {
 		fmt.Printf("Result: %t\n", result3)
 
 		os.Exit(0)
+	} else if len(os.Args) > 3 {
+		pattern := os.Args[2]
+		foundAll := false
+		for i := 3; i < len(os.Args); i++ {
+			filename := os.Args[3]
+
+			f, err := os.Open(filename)
+
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+
+			defer f.Close()
+
+			scanner := bufio.NewScanner(f)
+
+			for scanner.Scan() {
+				lineBytes := scanner.Bytes()
+				ok, err := matchCharLine(lineBytes, pattern)
+				if err != nil {
+					fmt.Fprintln(os.Stderr, err)
+					os.Exit(1)
+				}
+				if ok {
+					foundAll = true
+					fmt.Print(filename + ":")
+					fmt.Println(scanner.Text())
+				}
+
+			}
+
+			if err := scanner.Err(); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+
+		}
+		if foundAll {
+			os.Exit(0)
+		}
+
+		os.Exit(1)
 	}
 
 	pattern := os.Args[2]
-	// line := []byte("I see 1 cat")
 	line, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: read input text: %v\n", err)
 		os.Exit(2)
 	}
 
-	// Remove BOM if present
 	if len(line) >= 3 && line[0] == 0xEF && line[1] == 0xBB && line[2] == 0xBF {
 		line = line[3:]
 	}
 
-	// Remove trailing whitespace (newlines, carriage returns, etc.)
 	for len(line) > 0 && (line[len(line)-1] == '\n' || line[len(line)-1] == '\r') {
 		line = line[:len(line)-1]
 	}
