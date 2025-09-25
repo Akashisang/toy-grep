@@ -74,7 +74,7 @@ func main() {
 		pattern := os.Args[2]
 		foundAll := false
 		for i := 3; i < len(os.Args); i++ {
-			filename := os.Args[3]
+			filename := os.Args[i]
 
 			f, err := os.Open(filename)
 
@@ -82,7 +82,6 @@ func main() {
 				fmt.Fprintln(os.Stderr, err)
 				os.Exit(1)
 			}
-
 			defer f.Close()
 
 			scanner := bufio.NewScanner(f)
