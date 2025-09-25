@@ -17,7 +17,7 @@ var _ = bytes.ContainsAny
 
 // Usage: echo <input_text> | your_program.sh -E <pattern>
 func main() {
-	if len(os.Args) < 3 || os.Args[1] != "-E" || os.Args[2] != "-E" {
+	if len(os.Args) < 3 || (os.Args[1] != "-E" && os.Args[2] != "-E") {
 		fmt.Fprintf(os.Stderr, "usage: mygrep -E <pattern>\n")
 		os.Exit(2) // 1 means no lines were selected, >1 means error
 	}
@@ -55,7 +55,7 @@ func main() {
 
 				if ok {
 					foundAll = true
-					fmt.Printf("%s:%s", path, scanner.Text())
+					fmt.Printf("%s:%s\n", path, scanner.Text())
 				}
 			}
 
