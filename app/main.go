@@ -96,7 +96,10 @@ func main() {
 				}
 				if ok {
 					foundAll = true
-					fmt.Print(filename + ":")
+					if len(os.Args) > 4 {
+						fmt.Print(filename + ":")
+					}
+
 					fmt.Println(scanner.Text())
 				}
 
