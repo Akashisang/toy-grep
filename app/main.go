@@ -87,7 +87,7 @@ func main() {
 			scanner := bufio.NewScanner(f)
 
 			for scanner.Scan() {
-				lineBytes := scanner.Bytes()
+				lineBytes := []byte(scanner.Text())
 				ok, err := matchLine(lineBytes, pattern)
 				if err != nil {
 					fmt.Fprintln(os.Stderr, err)
