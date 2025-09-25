@@ -88,7 +88,7 @@ func main() {
 
 			for scanner.Scan() {
 				lineBytes := scanner.Bytes()
-				ok, err := matchCharLine(lineBytes, pattern)
+				ok, err := matchLine(lineBytes, pattern)
 				if err != nil {
 					fmt.Fprintln(os.Stderr, err)
 					os.Exit(1)
